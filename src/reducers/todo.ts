@@ -3,6 +3,7 @@ import axios from "axios";
 
 const Api = "http://37.27.29.18:8001/api/to-dos";
 export const ApiImage = "http://37.27.29.18:8001/images";
+const checkUrl = "http://37.27.29.18:8001/completed";
 
 export interface iImage {
   id: number;
@@ -24,7 +25,7 @@ const initialState: CounterState = {
   data: [],
 };
 
-export const GetTodo = createAsyncThunk("todo/GetTodo", async () => {
+export let GetTodo = createAsyncThunk("todo/GetTodo", async () => {
   try {
     const { data } = await axios.get(Api);
     return data.data;
@@ -32,6 +33,77 @@ export const GetTodo = createAsyncThunk("todo/GetTodo", async () => {
     console.error(error);
   }
 });
+
+export let deleteTodo = createAsyncThunk(
+  "todo/deleteTodo",
+  async (id: number, { dispatch }) => {
+    try {
+      await axios.delete(`${Api}?id=${id}`);
+      dispatch(GetTodo());
+    } catch (error) {
+      console.error(error);
+    }
+  },
+);
+
+export let addTodo = createAsyncThunk(
+  "todo/addTodo",
+  async (formData: FormData, { dispatch }) => {
+    try {
+      await axios.post(Api, formData);
+      dispatch(GetTodo());
+    } catch (error) {
+      console.error(error);
+    }
+  },
+);
+export let editTodo = createAsyncThunk(
+  "todo/editTodo",
+  async (obj: any, { dispatch }) => {
+    try {
+      await axios.put(Api, obj);
+      dispatch(GetTodo());
+    } catch (error) {
+      console.error(error);
+    }
+  },
+);
+
+export let deleteImg = createAsyncThunk(
+  "todo/deleteImg",
+  async (id: number, { dispatch }) => {
+    try {
+      await axios.delete(`${Api}/images/${id}`);
+      dispatch(GetTodo());
+    } catch (error) {
+      console.error(error);
+    }
+  },
+);
+
+export let checkStatus = createAsyncThunk(
+  "todo/checkStatus",
+  async (id: number, { dispatch }) => {
+    try {
+      await axios.put(`${checkUrl}?id=${id}`);
+      dispatch(GetTodo());
+    } catch (error) {
+      console.error(error);
+    }
+  },
+);
+
+export let addImage = createAsyncThunk(
+  "todo/addImage",
+  async ({ id, formData }: any, { dispatch }) => {
+    try {
+      await axios.post(`${Api}/${id}/images`, formData);
+      dispatch(GetTodo());
+    } catch (error) {
+      console.error(error);
+    }
+  },
+);
 
 export const todoSlice = createSlice({
   name: "todo",
